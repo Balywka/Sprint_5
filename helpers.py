@@ -3,9 +3,10 @@ import string
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from locators import Locators
+from data import TEST_NAME
 
 def generate_email(): # рандом почты
-    name = "Valentina"
+    name = "Valenti"
     surname = "Osipova"
     cohort = "31"
     digits = ''.join(random.choices(string.digits, k=3))
@@ -19,9 +20,9 @@ def generate_password(length=6):
 
 
     # функция для регистрации
-def register_user(driver, email, password, name="Valentina Osipova"):
+def register_user(driver, email, password, name=TEST_NAME):
     driver.get(Locators.PAGE_URL)
-    driver.find_element(*Locators.PERSONAL_ACCOUNT_BUTTON).click()
+    driver.find_element(*Locators.LOGIN_BUTTON_MAIN).click()
     driver.find_element(*Locators.REGISTER_LINK).click()
 
     driver.find_element(*Locators.NAME_REG).send_keys(name)
@@ -31,3 +32,4 @@ def register_user(driver, email, password, name="Valentina Osipova"):
 
     # Ждём редирект на страницу входа
     WebDriverWait(driver, 5).until(EC.url_to_be(Locators.LOGIN_URL))
+    return email, password

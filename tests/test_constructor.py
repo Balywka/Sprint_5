@@ -1,28 +1,17 @@
-import time
 import pytest
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from locators import Locators
-
+from data import CONSTRUCTOR_SECTIONS
 
 class TestConstructorPage:
-
-    def test_constructor_transfer_sauce(self, driver):
+    @pytest.mark.parametrize("section_name, section_locator", CONSTRUCTOR_SECTIONS)
+    def test_switch_to_section(self, driver, section_name, section_locator):
         driver.get(Locators.PAGE_URL)
-        driver.find_element(*Locators.SAUCES_LINK).click()
-        time.sleep(0.3)  # даём React обновить DOM
-        assert "tab_tab_type_current" in driver.find_element(*Locators.SAUCES_LINK).get_attribute("class")
+        # Ждём, пока вкладка станет кликабельной
+        WebDriverWait(driver, 10).until(lambda d: d.find_element("xpath", section_locator).is_displayed())
+        element = driver.find_element("xpath", section_locator)
+        driver.execute_script("arguments[0].click();", element)
 
-    def test_constructor_transfer_filling(self, driver):
-        driver.get(Locators.PAGE_URL)
-        driver.find_element(*Locators.FILLINGS_LINK).click()
-        time.sleep(1)
-        assert "tab_tab_type_current" in driver.find_element(*Locators.FILLINGS_LINK).get_attribute("class")
-
-    def test_constructor_transfer_bread(self, driver):
-        driver.get(Locators.PAGE_URL)
-        # Уходим с "Булок"
-        driver.find_element(*Locators.FILLINGS_LINK).click()
-        time.sleep(1)
-        # Возвращаемся на "Булки"
-        driver.find_element(*Locators.BUNS_LINK).click()
-        time.sleep(1)
-        assert "tab_tab_type_current" in driver.find_element(*Locators.BUNS_LINK).get_attribute("class")
+        # Проверка активности
+        WebDriverWait(driver, 5).until(lambda d: "tab_tab_type_current" in d.find_element("xpath", section_locator).get_attribute("class"))
